@@ -14,12 +14,16 @@ namespace OpbeansDotnet.Controllers
 	[ApiController]
 	public class OrdersController : ControllerBase
 	{
+		// The seed data has over 90,000 orders; returning them all exhausts the container's memory.
+		private const int MaxOrders = 1000;
+
 		private readonly OpbeansDbContext _dbDbContext;
 
 		public OrdersController(OpbeansDbContext dbDbContext) => _dbDbContext = dbDbContext;
 
 		public ActionResult<IEnumerable<Order>> Get() =>
-			_dbDbContext.Orders.Include(n => n.Customer).Select(n => Mapper.Map<Order>(n)).ToList();
+			_dbDbContext.Orders.Include(n => n.Customer).OrderBy(n => n.Id).Take(MaxOrders)
+				.Select(n => Mapper.Map<Order>(n)).ToList();
 
 		[HttpGet("{id:int?}")]
 		public ActionResult<OrderDetail> Get(int id)
